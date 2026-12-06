@@ -49,6 +49,7 @@ class EventUpdate(BaseModel):
 
 class EventRead(EventBase):
     id: int
+    free_seats: int = Field(examples=[38])
 
 
 class EventPage(BaseModel):

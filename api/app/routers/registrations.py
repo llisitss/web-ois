@@ -56,6 +56,42 @@ def register(event_id: int, user: CurrentUser, session: SessionDep):
     return registration
 
 
+@router.delete(
+    "/me",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        **UNAUTHORIZED,
+        **NOT_FOUND,
+        409: {"model": ErrorResponse, "description": "Мероприятие уже началось (BR-5)"},
+    },
+    summary="Отменить свою запись",
+)
+def cancel_my_registration(event_id: int, user: CurrentUser, session: SessionDep):
+    """BR-5: отмена записи текущего пользователя; строка остаётся, status = 'cancelled'."""
+    event = session.get(Event, event_id)
+    if event is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Мероприятие не найдено")
+
+    registration = session.scalar(
+        select(Registration)
+        .where(
+            Registration.event_id == event_id,
+            Registration.user_id == user.id,
+            Registration.status == "active",
+        )
+    )
+    if registration is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Активной записи на это мероприятие нет")
+
+    if event.starts_at <= datetime.now(timezone.utc):
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "Мероприятие уже началось: отменить запись нельзя"
+        )
+
+    registration.status = "cancelled"
+    session.commit()
+
+
 @router.get(
     "",
     response_model=list[Participant],

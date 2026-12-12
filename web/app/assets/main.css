@@ -63,6 +63,7 @@ a { color: var(--accent-ink); }
 .facts dt { color: var(--muted); }
 .facts dd { margin: 0; }
 .event__description { font-size: 1.125rem; }
+.club__description { font-size: 1.125rem; margin-bottom: 24px; }
 
 .error__code { font-size: 4rem; font-weight: 700; color: var(--accent); margin: 0; }
 .button {

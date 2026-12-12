@@ -32,6 +32,19 @@ export interface EventPage {
   size: number
 }
 
+export interface Participant {
+  user_id: number
+  full_name: string
+  email: string
+  created_at: string
+}
+
+export interface ParticipantView {
+  user_id: number
+  full_name: string
+  created_at: string
+}
+
 export interface User {
   id: number
   email: string

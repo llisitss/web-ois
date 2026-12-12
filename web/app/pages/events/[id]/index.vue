@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import type { EventItem } from '~/types/api'
+import { canManage } from '~/utils/access'
+import type { EventItem, ParticipantView, User } from '~/types/api'
 
 const route = useRoute()
 const config = useRuntimeConfig()
@@ -15,6 +16,14 @@ if (error.value) {
     fatal: true,
   })
 }
+
+const user = useUser()
+const manager = computed(() => canManage(user.value, event.value!.club_id))
+
+const { data: participants } = useFetch<ParticipantView[]>(
+  () => `/bff/events/${route.params.id}/participants`,
+  { server: false, immediate: manager.value },
+)
 
 const STATUS: Record<string, string> = {
   pending: 'На модерации',
@@ -66,5 +75,18 @@ useSeoMeta({
     <p class="event__description">{{ event.description }}</p>
 
     <RegisterButton v-if="event.status === 'published'" :event="event" @changed="refresh()" />
+
+    <NuxtLink v-if="manager" :to="`/events/${event.id}/edit`" class="button button--ghost">Изменить</NuxtLink>
+
+    <section v-if="manager" class="participants">
+      <h2>Участники ({{ participants?.length ?? 0 }})</h2>
+      <p v-if="participants && !participants.length" class="empty">Пока никто не записался.</p>
+      <ol v-else-if="participants" class="participants__list">
+        <li v-for="p in participants" :key="p.user_id">
+          <span class="participants__name">{{ p.full_name }}</span>
+          <span class="participants__time">{{ formatDateTime(p.created_at) }}</span>
+        </li>
+      </ol>
+    </section>
   </article>
 </template>

@@ -23,6 +23,7 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
+    '/': { swr: 60 },
     '/api/**': { proxy: `${process.env.API_INTERNAL_URL ?? 'http://localhost:8000'}/api/**` },
   },
 

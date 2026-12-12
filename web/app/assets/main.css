@@ -92,6 +92,8 @@ a { color: var(--accent-ink); }
 .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .form__hint { color: var(--muted); margin: 0; }
 .form__error { color: var(--warn); margin: 0; }
+.field__hint { color: var(--muted); font-size: 0.875rem; }
+.field__error { color: var(--warn); font-size: 0.875rem; }
 .button:disabled { opacity: 0.6; cursor: default; }
 .button--ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
 a.button { display: inline-block; text-decoration: none; }
@@ -106,6 +108,15 @@ a.button { display: inline-block; text-decoration: none; }
 
 .register { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 24px; }
 .register__status { margin: 0; color: var(--accent-ink); font-weight: 600; }
+.participants { margin-top: 24px; }
+.participants h2 { font-size: 1.25rem; margin: 0 0 12px; }
+.participants__list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.participants__list li {
+  display: flex; justify-content: space-between; gap: 16px; align-items: baseline;
+  padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.participants__name { font-weight: 600; }
+.participants__time { color: var(--muted); font-size: 0.875rem; }
 .badge {
   display: inline-block; margin: 0 0 16px; padding: 4px 12px; border-radius: 999px;
   background: #fdeee6; color: var(--warn); font-weight: 600;

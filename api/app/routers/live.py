@@ -1,12 +1,13 @@
+import asyncio
 from collections.abc import AsyncIterable
 
 import psycopg
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from starlette.concurrency import run_in_threadpool
 
 from app.db import SessionLocal
-from app.live import hub, seats_snapshot
+from app.live import HEARTBEAT, Subscription, hub, seats_snapshot, viewers_hub
 
 router = APIRouter(prefix="/api/live", tags=["Реальное время"])
 
@@ -25,3 +26,23 @@ async def seats_stream() -> AsyncIterable[ServerSentEvent]:
             yield ServerSentEvent(event="seats", raw_data=payload)
     finally:
         hub.unsubscribe(subscription)
+
+@router.get(
+    "/events/{event_id}/viewers",
+    response_class=EventSourceResponse,
+    summary="Счётчик зрителей мероприятия",
+)
+async def viewers_stream(event_id: int, request: Request) -> AsyncIterable[ServerSentEvent]:
+    subscription = Subscription()
+    viewers_hub.join(event_id, subscription)
+    try:
+        while not (subscription.dropped and subscription.queue.empty()):
+            try:
+                payload = await asyncio.wait_for(subscription.queue.get(), HEARTBEAT)
+            except TimeoutError:
+                if await request.is_disconnected():
+                    break
+                payload = viewers_hub.payload(event_id)
+            yield ServerSentEvent(event="viewers", raw_data=payload)
+    finally:
+        viewers_hub.leave(event_id, subscription)

@@ -74,6 +74,8 @@ a { color: var(--accent-ink); }
 
 /* Шапка: вход и выход */
 .header__inner { flex-wrap: wrap; }
+.header__link { color: #8fa8bc; font-size: 0.875rem; }
+.header__link--offline { color: #f0b8a0; }
 .header__nav { margin-left: auto; display: flex; align-items: baseline; gap: 20px; }
 .header__nav a { color: #f5f9fc; }
 .header__user { color: #8fa8bc; }

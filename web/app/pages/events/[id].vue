@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { EventItem } from '~/types/api'
+import type { EventItem, ViewersUpdate } from '~/types/api'
 
 const route = useRoute()
 const config = useRuntimeConfig()
@@ -16,11 +16,22 @@ if (error.value) {
   })
 }
 
+const live = useLive()
+const viewers = useViewers(() => event.value!)
+
+if (import.meta.client) {
+  useLiveStream(`/bff/live/events/${event.value!.id}/viewers`, {
+    viewers: (item: ViewersUpdate) => (live.value.viewers[item.event_id] = item.viewers),
+  })
+}
+
 const STATUS: Record<string, string> = {
   pending: 'На модерации',
   rejected: 'Отклонено',
   cancelled: 'Отменено',
 }
+
+const status = useLiveStatus(() => event.value!)
 
 const when = computed(() =>
     event.value ? `${formatDate(event.value.starts_at)}, ${formatTimeRange(event.value.starts_at, event.value.ends_at)}` : '',
@@ -51,6 +62,7 @@ useSeoMeta({
     <NuxtLink to="/" class="back">← Вся афиша</NuxtLink>
     <p class="card__club">{{ event.club?.name }}</p>
     <h1>{{ event.title }}</h1>
+    <p v-if="status !== 'published'" class="badge">{{ STATUS[status] }}</p>
 
     <dl class="facts">
       <dt>Когда</dt>
@@ -59,10 +71,12 @@ useSeoMeta({
       <dd>{{ event.room?.name }}, {{ event.room?.building }}</dd>
       <dt>Места</dt>
       <dd><SeatsLabel :event="event" show-capacity /></dd>
+      <dt>Сейчас смотрят</dt>
+      <dd><ClientOnly>{{ viewers }}</ClientOnly></dd>
     </dl>
 
     <p class="event__description">{{ event.description }}</p>
 
-    <RegisterButton v-if="event.status === 'published'" :event="event" @changed="refresh()" />
+    <RegisterButton v-if="status === 'published'" :event="event" @changed="refresh()" />
   </article>
 </template>

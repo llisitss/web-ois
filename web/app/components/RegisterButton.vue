@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { EventItem, MyRegistration } from '~/types/api'
-import {useFreeSeats} from "~/composables/useLiveSeats.ts";
 
 const props = defineProps<{ event: EventItem }>()
 const emit = defineEmits<{ changed: [] }>()
